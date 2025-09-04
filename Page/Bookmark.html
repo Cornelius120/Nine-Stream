@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Watch List Saya</title>
+    <!-- Memuat jQuery dari CDN -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+      /* Pengaturan Dasar */
+      body {
+        font-family: sans-serif;
+        background-color: #121212;
+        color: #e0e0e0;
+        margin: 0;
+        padding: 20px;
+      }
+
+      a {
+        color: #bb86fc;
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+
+      a:hover {
+        color: #ffffff;
+      }
+
+      /* Struktur Layout Utama dengan Grid */
+      .gta-container {
+        max-width: 1280px;
+        margin: auto;
+        display: grid;
+        grid-template-areas:
+          "header header"
+          "sidebar main"
+          "comments comments";
+        grid-template-columns: 250px 1fr;
+        gap: 25px;
+      }
+
+      .gta-header {
+        grid-area: header;
+      }
+
+      .gta-header h1 {
+        margin: 0;
+      }
+
+      .side-menu {
+        grid-area: sidebar;
+      }
+
+      .bookmark-wrap {
+        grid-area: main;
+        background: #1c1c1c;
+        padding: 20px;
+        border-radius: 8px;
+      }
+
+      .comments-wrap {
+        grid-area: comments;
+        background: #1c1c1c;
+        padding: 20px;
+        border-radius: 8px;
+      }
+
+      .side-menu img {
+        width: 100%;
+        border-radius: 8px;
+        margin-bottom: 1.66rem;
+      }
+
+      /* Menu Samping yang Sudah Fungsional (Filter) */
+      .side-menu .filter-menu {
+        background: #1c1c1c;
+        padding: 15px;
+        border-radius: 8px;
+        list-style: none;
+        margin: 0;
+      }
+
+      .side-menu .filter-menu li button {
+        display: block;
+        width: 100%;
+        padding: 12px 20px;
+        border-radius: 6px;
+        margin: 5px 0;
+        color: #ababab;
+        background: none;
+        border: none;
+        text-align: left;
+        font-size: 1em;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+      }
+
+      .side-menu .filter-menu li button:hover {
+        background: #292929;
+        color: #ffffff;
+      }
+
+      /* Style untuk filter yang aktif */
+      .side-menu .filter-menu li button.active {
+        background: #bb86fc;
+        color: #121212;
+        font-weight: bold;
+      }
+
+      /* Styling Item Bookmark */
+      .box {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        padding: 10px;
+        border-radius: 4px;
+      }
+
+      .box:nth-child(2n-1) {
+        background: #181818;
+      }
+
+      .bsx {
+        display: grid;
+        grid-template-areas:
+          "img title title"
+          "img type status";
+        grid-template-columns: 50px auto 1fr;
+        column-gap: 15px;
+        align-items: center;
+      }
+
+      .bsx img {
+        grid-area: img;
+        width: 50px;
+        aspect-ratio: 3/4;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+
+      .bsx a {
+        grid-area: title;
+        font-weight: bold;
+      }
+
+      .typez {
+        grid-area: type;
+      }
+
+      .bt {
+        grid-area: status;
+      }
+
+      .epx {
+        background: #333;
+        color: #e0e0e0;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 0.8em;
+        display: inline-block;
+      }
+
+      /* Memberi warna khusus berdasarkan status */
+      .typez.Ongoing .epx {
+        background-color: #d39e00;
+        color: #212121;
+      }
+      .typez.Completed .epx {
+        background-color: #4caf50;
+        color: #ffffff;
+      }
+
+      .btnRemove svg {
+        color: #921925;
+        padding: 8px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btnRemove:hover svg {
+        color: #dc3545;
+        background: #2e2e2e;
+      }
+
+      /* Notifikasi dan Tombol Aksi */
+      .notice {
+        background: #2a2a2a;
+        padding: 15px;
+        border-radius: 6px;
+        margin-bottom: 1rem;
+        font-size: 0.9em;
+        line-height: 1.5;
+        border-left: 3px solid #bb86fc;
+      }
+
+      .clearAll {
+        display: inline-block;
+        background: #921925;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-bottom: 1rem;
+        transition: background 0.2s;
+      }
+      .clearAll:hover {
+        background: #dc3545;
+      }
+
+      /* ----- Desain Responsif ----- */
+
+      /* Tablet (di bawah 1024px) */
+      @media screen and (max-width: 1024px) {
+        .gta-container {
+          grid-template-columns: 200px 1fr;
+        }
+      }
+
+      /* Mobile (di bawah 768px) */
+      @media screen and (max-width: 768px) {
+        body {
+          padding: 10px;
+        }
+        .gta-container {
+          grid-template-areas:
+            "header"
+            "sidebar"
+            "main"
+            "comments";
+          grid-template-columns: 1fr; /* Satu kolom penuh */
+          gap: 15px;
+        }
+
+        .bsx {
+          grid-template-columns: 40px auto 1fr;
+          column-gap: 10px;
+        }
+
+        .bsx img {
+          width: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="gta-container">
+      <header class="gta-header">
+        <h1>Watch List</h1>
+      </header>
+
+      <aside class="side-menu">
+        <figure>
+          <img
+            src="https://s2.bunnycdn.ru/assets/template_1/style_1/images/user-icon.png"
+            alt="User profile"
+          />
+        </figure>
+        <!-- MENU LAMA DIGANTI DENGAN FILTER FUNGSIONAL -->
+        <ul class="filter-menu">
+          <li>
+            <button class="filter-btn active" data-filter="all">
+              Tampilkan Semua
+            </button>
+          </li>
+          <li>
+            <button class="filter-btn" data-filter="Ongoing">
+              Sedang Ditonton
+            </button>
+          </li>
+          <li>
+            <button class="filter-btn" data-filter="Completed">
+              Selesai Ditonton
+            </button>
+          </li>
+        </ul>
+      </aside>
+
+      <main class="bookmark-wrap">
+        <div class="clearAll cp">Hapus Semua</div>
+        <div class="notice">
+          Daftar anime disimpan di browser yang sedang Anda gunakan. Apabila
+          Anda membuka halaman ini dengan browser yang berbeda, maka daftar yang
+          sudah disimpan sebelumnya tidak akan tampil.
+        </div>
+        <div class="showBookmark"></div>
+      </main>
+
+      <section class="comments-wrap">
+        <h2>Komentar</h2>
+        <!-- Tempat untuk embed Disqus -->
+        <div id="disqus_thread"></div>
+        <noscript
+          >Please enable JavaScript to view the
+          <a href="https://disqus.com/?ref_noscript"
+            >comments powered by Disqus.</a
+          ></noscript
+        >
+      </section>
+    </div>
+
+    <script>
+      /*
+       * Contoh Data Bookmark untuk Testing
+       * Anda bisa menghapus ini jika sudah memiliki data di localStorage
+       * Untuk menambahkan, buka console browser dan jalankan:
+       * localStorage.setItem('bookmark', JSON.stringify(contohData));
+       */
+      const contohData = [
+        {
+          id: 1,
+          name: "Kijin Gentoushou",
+          link: "#",
+          img: "https://placehold.co/50x67/1c1c1c/white?text=K",
+          type: "Ongoing",
+          status: "TV",
+        },
+        {
+          id: 2,
+          name: "Sousou no Frieren",
+          link: "#",
+          img: "https://placehold.co/50x67/1c1c1c/white?text=S",
+          type: "Completed",
+          status: "TV",
+        },
+      ];
+      // Cek jika belum ada data, isi dengan contoh
+      if (!localStorage.getItem("bookmark")) {
+        localStorage.setItem("bookmark", JSON.stringify(contohData));
+      }
+
+      // Modul untuk manajemen bookmark
+      var bookmark = (function () {
+        let list = [];
+
+        function setBookmark() {
+          localStorage.setItem("bookmark", JSON.stringify(list));
+        }
+
+        function loadBookmark() {
+          const data = localStorage.getItem("bookmark");
+          list = data ? JSON.parse(data) : [];
+        }
+
+        // Langsung load saat modul diinisialisasi
+        loadBookmark();
+
+        const obj = {};
+        obj.getList = function () {
+          return list;
+        };
+        obj.clearALL = function () {
+          list = [];
+          setBookmark();
+        };
+        obj.removeThisItem = function (id) {
+          list = list.filter((item) => item.id !== id);
+          setBookmark();
+        };
+        return obj;
+      })();
+
+      // Fungsi untuk menampilkan item bookmark ke halaman
+      function displayIt(filter = "all") {
+        // Default filter adalah 'all'
+        const allData = bookmark.getList();
+        let filteredData;
+
+        if (filter === "all") {
+          filteredData = allData;
+        } else {
+          // Filter data berdasarkan status/tipe yang dipilih
+          filteredData = allData.filter((item) => item.type === filter);
+        }
+
+        let structure = "";
+        if (filteredData.length === 0) {
+          $(".showBookmark").html(
+            "<p>Tidak ada item yang cocok dengan filter ini.</p>"
+          );
+          return;
+        }
+
+        for (var i in filteredData) {
+          const item = filteredData[i];
+          structure += `
+                    <article class="box">
+                        <div id="${item.id}" class="bsx">
+                            <img src="${item.img}" loading="lazy" itemprop="image" title="${item.name}" alt="${item.name}">
+                            <a href="${item.link}" itemprop="url" title="${item.name}">${item.name}</a>
+                            <div class="typez ${item.type}"><span class="epx">${item.type}</span></div>
+                            <div class="bt"><span class="epx">${item.status}</span></div>
+                        </div>
+                        <div class="btnRemove" data-id="${item.id}">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 1024 1024"><path fill="currentColor" d="M512 64C264.6 64 64 264.6 64 512s200.6 448 448 448s448-200.6 448-448S759.4 64 512 64zm0 820c-205.4 0-372-166.6-372-372s166.6-372 372-372s372 166.6 372 372s-166.6 372-372 372z"/><path fill="currentColor" d="M685.8 352c0-4.4-3.6-8-8-8l-66 .3l-99.4 118.5l-99.3-118.4l-66.1-.3c-4.4 0-8 3.5-8 8c0 1.9.7 3.7 1.9 5.2l130.1 155l-130.1 154.9a8.32 8.32 0 0 0-1.9 5.2c0 4.4 3.6 8 8 8l66.1-.3l99.3-118.5L611.7 680l66 .3c4.4 0 8-3.5 8-8c0-1.9-.7-3.7-1.9-5.2L553.9 512.2l130.1-155c1.2-1.4 1.8-3.3 1.8-5.2z"/></svg>
+                        </div>
+                    </article>`;
+        }
+        $(".showBookmark").html(structure);
+      }
+
+      // Event Listeners (dijalankan setelah dokumen siap)
+      $(document).ready(function () {
+        // Event untuk tombol hapus semua
+        $(".clearAll").click(function () {
+          // Menggunakan dialog konfirmasi bawaan browser yang lebih aman
+          if (
+            window.confirm("Apakah Anda yakin ingin menghapus semua bookmark?")
+          ) {
+            bookmark.clearALL();
+            displayIt("all"); // Tampilkan ulang dengan filter 'all'
+            $(".filter-btn").removeClass("active");
+            $('.filter-btn[data-filter="all"]').addClass("active");
+          }
+        });
+
+        // Event untuk tombol hapus per item (menggunakan event delegation)
+        $(".showBookmark").on("click", ".btnRemove", function () {
+          const idToRemove = $(this).data("id");
+          bookmark.removeThisItem(idToRemove);
+          // Tampilkan ulang dengan filter yang sedang aktif
+          const currentFilter = $(".filter-btn.active").data("filter");
+          displayIt(currentFilter);
+        });
+
+        // Event untuk tombol filter
+        $(".filter-btn").on("click", function () {
+          // Hapus kelas active dari semua tombol
+          $(".filter-btn").removeClass("active");
+          // Tambahkan kelas active ke tombol yang diklik
+          $(this).addClass("active");
+
+          const filterValue = $(this).data("filter");
+          displayIt(filterValue);
+        });
+
+        // Tampilkan semua item saat halaman pertama kali dimuat
+        displayIt("all");
+      });
+
+      /*
+       * KONFIGURASI DISQUS
+       * Ganti 'YOUR_SHORTNAME' dengan shortname Disqus Anda.
+       */
+
+      var disqus_config = function () {
+        this.page.url = window.location.href;
+        this.page.identifier = "bookmark-page";
+      };
+      (function () {
+        var d = document,
+          s = d.createElement("script");
+        s.src = "https://YOUR_SHORTNAME.disqus.com/embed.js";
+        s.setAttribute("data-timestamp", +new Date());
+        (d.head || d.body).appendChild(s);
+      })();
+    </script>
+  </body>
+</html>

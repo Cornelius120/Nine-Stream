@@ -1,0 +1,70 @@
+<!-- Letakkan ini di tempat yang Anda inginkan di dalam postingan anime Anda -->
+<button class="add-to-bookmark-btn" 
+    data-id="01" 
+    data-name="Jaku-Chara Tomozaki-kun 2nd Stage" 
+    data-link="https://www.streamnise.my.id/2025/09/jaku-chara-tomozaki-kun-2nd-stage.html" 
+    data-img="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjO9pE1undpY806Gy7zI6L8MXHv1Ni9996ePGOdT1IvPnmcwJDpr4015gdaGKwARETUPCUkywSiiB_Tx7B3IOIy9i9z2D8MgGnpa-HrBTaAQvItcB0tF2t0xuJHFs6d9Kpg_ANHOmUanp7sFw_5QqHexhVSaR0BSgtzZ0qSy6K0siu0jlnbSQKcc_a-CWk/s1600/140807.jpg"
+    data-type="Completed"
+    data-status="TV">
+    Tambahkan ke Watch List
+</button>
+
+<!-- Tambahkan juga sedikit style agar tombolnya terlihat bagus -->
+<style>
+.add-to-bookmark-btn {
+    background-color: #bb86fc;
+    color: #121212;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.add-to-bookmark-btn:hover {
+    background-color: #a062f8;
+}
+.add-to-bookmark-btn.added {
+    background-color: #4CAF50;
+    color: white;
+    cursor: not-allowed;
+}
+</style>
+
+<!-- Serta script untuk menjalankan fungsinya -->
+<script>
+// Pastikan jQuery sudah dimuat di tema Blogger Anda
+if (window.jQuery) {
+    $(document).ready(function() {
+        $('.add-to-bookmark-btn').on('click', function() {
+            const btn = $(this);
+            // Ambil data dari atribut tombol
+            const newItem = {
+                id: btn.data('id'),
+                name: btn.data('name'),
+                link: btn.data('link'),
+                img: btn.data('img'),
+                type: btn.data('type'),
+                status: btn.data('status')
+            };
+
+            // Ambil data bookmark yang sudah ada
+            let bookmarks = JSON.parse(localStorage.getItem('bookmark')) || [];
+
+            // Cek apakah anime ini sudah ada di daftar
+            const isAlreadyAdded = bookmarks.some(item => item.id === newItem.id);
+
+            if (isAlreadyAdded) {
+                alert('Anime ini sudah ada di Watch List Anda.');
+            } else {
+                // Tambahkan item baru dan simpan kembali ke localStorage
+                bookmarks.push(newItem);
+                localStorage.setItem('bookmark', JSON.stringify(bookmarks));
+                
+                // Beri feedback ke pengguna
+                btn.text('Berhasil Ditambahkan!').addClass('added').prop('disabled', true);
+            }
+        });
+    });
+}
+</script>
